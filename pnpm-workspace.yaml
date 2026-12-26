@@ -4,4 +4,6 @@ packages:
 
 allowBuilds:
   electron: true
+  # Windows installer helper pulled in by electron-builder; its build script is not needed on macOS.
+  electron-winstaller: false
   esbuild: true

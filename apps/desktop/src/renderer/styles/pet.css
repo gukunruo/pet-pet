@@ -1,0 +1,332 @@
+@import './tokens.css';
+
+/* The desktop pet window: nothing but the character, the soft shadow under it and its bubble, on a transparent background. */
+/* 桌宠页只加载这一份样式，字体、颜色与投影都来自同一份 tokens.css，和大厅保持一套。 */
+
+html,
+body {
+  margin: 0;
+  width: 240px;
+  height: 300px;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pet {
+  position: relative;
+  width: 240px;
+  height: 300px;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.pet.dragging {
+  cursor: grabbing;
+}
+
+/* The shadow is drawn under the canvas and takes no pointer: it is not part of what can be clicked.
+   外圈淡而宽、内芯深而小, 边上再柔一点，像窗外的光落在桌面上；待机时随呼吸极轻地起伏。 */
+.pet-shadow {
+  position: absolute;
+  left: calc(50% + var(--pet-walk-x, 0px));
+  top: var(--pet-ground-y, 289px);
+  width: 178px;
+  height: 26px;
+  margin: -13px 0 0 -89px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(38, 32, 24, 0.32) 0%, rgba(38, 32, 24, 0.2) 42%, rgba(38, 32, 24, 0.07) 70%, rgba(38, 32, 24, 0) 100%);
+  filter: blur(1.2px);
+  pointer-events: none;
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
+  animation: pet-shadow-breathe 4.2s ease-in-out infinite;
+}
+
+@keyframes pet-shadow-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 0.92;
+  }
+}
+
+/* Carried: the shadow shrinks and thins, because the feet have left the ground. */
+.pet.lifted .pet-shadow,
+.pet.pressed .pet-shadow {
+  animation: none;
+}
+
+.pet.lifted .pet-shadow {
+  transform: scale(0.76);
+  opacity: 0.55;
+}
+
+/* A hop: the shadow is smallest at the top of the jump. It is timed to the character's own jump. */
+.pet.hopping .pet-shadow {
+  animation: pet-shadow-hop var(--hop-ms, 900ms) ease-out;
+}
+
+@keyframes pet-shadow-hop {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+}
+
+/* 落地：影子先跟着压扁弹开，再轻轻回稳；飞出去时保持离地的轻小，等停稳才落地。 */
+.pet.landing .pet-shadow {
+  animation: pet-shadow-land 560ms cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+@keyframes pet-shadow-land {
+  0% {
+    transform: scale(0.76);
+    opacity: 0.55;
+  }
+  36% {
+    transform: scale(1.13);
+    opacity: 1;
+  }
+  64% {
+    transform: scale(0.96);
+    opacity: 0.94;
+  }
+  84% {
+    transform: scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 打瞌睡时影子呼吸得更慢。 */
+.pet.dozing .pet-shadow {
+  animation-duration: 6.6s;
+}
+
+.pet canvas {
+  position: absolute;
+  inset: 0;
+  width: 240px;
+  height: 300px;
+  /* Pressed, it gives a little from the feet up. */
+  transform-origin: 50% 100%;
+  transition: transform 90ms ease-out;
+}
+
+/* The pointer is down on the pet. */
+.pet.pressed canvas {
+  transform: scale(0.985);
+}
+
+/* 拖动时取消按下缩放，倾斜由三维骨架负责。 */
+.pet.dragging canvas,
+.pet.gliding canvas {
+  transform: none;
+}
+
+/* The bubble sits just over the head: its bottom edge is fixed 12 px above the top of the head, so a
+   longer line grows upwards. Left and right are both set so the bubble can be as wide as the window
+   allows, then centred by its margins. 暖白纸面 + 细描边 + 两层柔和投影，出现时从尾巴尖轻轻弹开。 */
+.pet-bubble {
+  position: absolute;
+  /* 三维苔苔的头顶大约在窗口上方 100 像素处：气泡的底边贴着那里，长出来的句子往上长。 */
+  bottom: 204px;
+  left: 10px;
+  right: 10px;
+  width: fit-content;
+  max-width: 220px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 7px 13px 8px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, rgba(255, 254, 251, 0.98) 0%, rgba(249, 245, 238, 0.96) 100%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-normal);
+  text-align: center;
+  text-wrap: balance;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 12px 26px -12px rgba(30, 26, 20, 0.4),
+    0 3px 8px -2px rgba(30, 26, 20, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transform-origin: 50% calc(100% + 7px);
+  pointer-events: none;
+  animation: pet-bubble-in 230ms cubic-bezier(0.22, 1.32, 0.4, 1);
+}
+
+/* The tail: a small square turned on its corner, half of it under the bubble's bottom edge. */
+.pet-bubble::after {
+  content: '';
+  position: absolute;
+  left: clamp(12px, calc(50% + var(--pet-walk-x, 0px)), calc(100% - 12px));
+  bottom: -5.5px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: rgba(251, 247, 241, 0.98);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-bottom-right-radius: 2px;
+  box-shadow: 2px 2px 4px -2px rgba(40, 30, 20, 0.14);
+  transform: rotate(45deg);
+}
+
+.pet.solid-bubble .pet-bubble,
+.pet.solid-bubble .pet-bubble::after {
+  background: var(--sheet-bg-solid);
+}
+
+.pet-bubble[hidden] {
+  display: none;
+}
+
+@keyframes pet-bubble-in {
+  0% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.82);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 等模型写词的时候：三个小点轮流亮起来，不让气泡空着让人干等。 */
+.pet-bubble.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 13px;
+}
+
+.pet-bubble.typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  opacity: 0.3;
+  animation: pet-dot 1.05s ease-in-out infinite;
+}
+
+.pet-bubble.typing i:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.pet-bubble.typing i:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+@keyframes pet-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 0.85;
+    transform: translateY(-2px);
+  }
+}
+
+/* A hop: the bubble rides up with the head, or the head would run into it. The eight keys are the
+   eight poses of the character's own jump, at the moments it passes through them (one eighth of
+   840 ms apart). The numbers are how far the top of the head has risen by then, measured on the
+   page: the lift of the pose (0 / 0 / 22 / 54 / 64 / 40 / 0 / 0 in the character's own units, 384
+   wide and drawn 200 wide here) plus what its stretch adds. The two crouches are left at rest, so
+   the bubble never dips below where it sits. `translate` is used rather than `transform` so the
+   bubble's entrance, which is a transform, still plays underneath it. The character starts a
+   frame before the class reaches the page, so the hop is brought forward by that frame. */
+.pet.hopping .pet-bubble {
+  animation:
+    pet-bubble-in 230ms cubic-bezier(0.22, 1.32, 0.4, 1),
+    pet-bubble-hop var(--hop-ms, 900ms) linear calc(var(--hop-ms, 900ms) / -50);
+}
+
+@keyframes pet-bubble-hop {
+  0%,
+  12.5% {
+    translate: 0 0;
+  }
+  25% {
+    translate: 0 -27px;
+  }
+  37.5% {
+    translate: 0 -34px;
+  }
+  50% {
+    translate: 0 -36px;
+  }
+  62.5% {
+    translate: 0 -29px;
+  }
+  75%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* "Reduce motion" from the settings: nothing moves, including the shadow, the bubble and the press. */
+.pet.still .pet-shadow,
+.pet.still .pet-bubble,
+.pet.still .pet-bubble i,
+.pet.still canvas {
+  transition: none;
+  animation: none;
+}
+
+.pet.still canvas {
+  transform: none;
+}
+
+.pet.still .pet-bubble.typing i {
+  opacity: 0.5;
+}
+
+/* 来源和原标题最长三到四行，不让较长英文词撑出桌宠窗口。 */
+.pet-bubble.is-news {
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.pet-bubble .pet-news-open {
+  display: block;
+  min-height: 26px;
+  margin: 4px auto -2px;
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--fill-subtle);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.pet-bubble .pet-news-open:hover { background: var(--fill); }
+.pet-bubble .pet-news-open:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }

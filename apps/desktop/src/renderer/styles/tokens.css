@@ -1,0 +1,231 @@
+/* ── pet pet · 设计令牌 ──────────────────────────────────────────────────────
+   文字系统与颜色系统的唯一出处：字体家族、字阶、字重、行高、字距、色板、语义色、
+   圆角、投影、材质与缓动都在这里定义；其它样式文件只引用令牌，不再写散落的字面量。
+
+   - 中性灰（neutral）：白色内容底、近黑文字和操作、灰阶描边；
+   - 状态色（positive / caution / negative / rain）：只给状态灯、提示条和关键反馈。
+   - 设置图标色（settings-icon）：只用于设置入口的线性图形。
+
+   文字只有一套字阶（--text-2xs → --text-5xl），字重四档（regular / medium /
+   semibold / bold），行高三档，字距五档；大标题收紧字距、小号中文放宽一点，
+   全大写英文小签用 10px + 宽字距，中文正文不小于 11px。数字一律等宽（tnum）。 */
+
+:root {
+  color-scheme: light;
+
+  /* ── 字体家族 ─────────────────────────────────────────────────────────────── */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Helvetica Neue', sans-serif;
+  --font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'New York', ui-serif, Georgia, serif;
+
+  /* ── 字阶 ─────────────────────────────────────────────────────────────────── */
+  --text-2xs: 10px; /* 全大写英文小签、图表里最小的注 */
+  --text-xs: 11px; /* 注脚、时间戳、小标签、刻度 */
+  --text-sm: 12px; /* 说明文字、状态条、胶囊、页脚 */
+  --text-base: 13px; /* 正文小、气泡、按钮、菜单项 */
+  --text-md: 14px; /* 薄片正文、对话、输入框 */
+  --text-lg: 15px; /* 列表行标题、强调正文 */
+  --text-xl: 17px; /* 小标题、数值、字标 */
+  --text-2xl: 20px; /* 卡片标题、品牌字标 */
+  --text-3xl: 24px; /* 薄片标题 */
+  --text-4xl: 28px; /* 页面大标题、温度 */
+  --text-5xl: 34px; /* 问候语 */
+
+  /* ── 字重 ─────────────────────────────────────────────────────────────────── */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ── 行高 ─────────────────────────────────────────────────────────────────── */
+  --leading-none: 1;
+  --leading-tight: 1.16;
+  --leading-snug: 1.32;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.62;
+
+  /* ── 字距 ─────────────────────────────────────────────────────────────────── */
+  --tracking-tight: -0.02em; /* 大标题与温度 */
+  --tracking-title: -0.01em; /* 标题 */
+  --tracking-normal: 0.01em; /* 中文正文 */
+  --tracking-label: 0.04em; /* 小标题、标签 */
+  --tracking-wide: 0.08em; /* 字标、题签 */
+  --tracking-caps: 0.12em; /* 全大写英文小签、卡片题眉 */
+  --tracking-brand: 0.3em;
+
+  /* ── 色板 · 中性灰 ──────────────────────────────────────────────────────────── */
+  --neutral-0: #ffffff;
+  --neutral-25: #fafafa;
+  --neutral-50: #f2f2f5;
+  --neutral-100: #ededf0;
+  --neutral-150: #e6e6ea;
+  --neutral-200: #d9d9df;
+  --neutral-300: #c4c4cb;
+  --neutral-400: #a3a3ab;
+  --neutral-500: #777780;
+  --neutral-600: #595961;
+  --neutral-700: #414147;
+  --neutral-800: #2e2e32;
+  --neutral-900: #1d1d1f;
+  --neutral-950: #141416;
+
+  /* ── 语义 · 文字 ────────────────────────────────────────────────────────────── */
+  --text-primary: var(--neutral-900);
+  --text-secondary: var(--neutral-600);
+  --text-tertiary: var(--neutral-500);
+  --text-inverse: var(--neutral-25);
+  /* 旧名兼容 */
+  --ink: var(--text-primary);
+  --ink-quiet: var(--text-secondary);
+  --ink-faint: var(--text-tertiary);
+
+  /* ── 语义 · 品牌 ────────────────────────────────────────────────────────────── */
+  --launch-white: var(--neutral-0);
+  --launch-black: #000000;
+  --launch-bg: var(--launch-white);
+  --launch-ink: var(--launch-black);
+  --launch-track: color-mix(in srgb, var(--launch-ink) 16%, transparent);
+  --launch-segment: color-mix(in srgb, var(--launch-ink) 64%, transparent);
+  --brand-reveal-time: 580ms;
+  --accent: var(--neutral-900);
+  --accent-hover: var(--neutral-800);
+  --accent-pressed: var(--neutral-950);
+  --accent-ink: var(--neutral-900);
+  --accent-soft: rgb(29 29 31 / 8%);
+  --accent-soft-hover: rgb(29 29 31 / 14%);
+  --accent-ring: rgb(29 29 31 / 24%);
+  --accent-strong: var(--neutral-950);
+  --on-accent: var(--neutral-0);
+
+  /* ── 语义 · 状态 ────────────────────────────────────────────────────────────── */
+  --positive: #4a9a6a;
+  --positive-ink: #2f5c46;
+  --caution: #d5a040;
+  --caution-ink: #7a5a1f;
+  --caution-surface: rgba(255, 243, 222, 0.9);
+  --negative: #d13c33;
+  --negative-ink: #9f2a23;
+  --negative-surface: rgba(255, 238, 234, 0.92);
+  --negative-soft: rgba(209, 60, 51, 0.1);
+  --negative-soft-hover: rgba(209, 60, 51, 0.18);
+  --rain: #8fc1e8;
+
+  /* ── 设置入口图标 ──────────────────────────────────────────────────────────── */
+  --settings-icon-blue: #1568cf;
+  --settings-icon-violet: #754bd6;
+  --settings-icon-teal: #087e81;
+  --settings-icon-orange: #a75316;
+  --settings-icon-rose: #bd4672;
+
+  /* ── 语义 · 表面、填充与线条 ─────────────────────────────────────────────────── */
+  --surface: var(--neutral-25);
+  --surface-raised: #ffffff;
+  --paper: #f8f6f1;
+  --sheet-bg: rgb(248 248 251 / 83%);
+  --sheet-bg-solid: var(--neutral-50);
+  --settings-glass-bg: rgb(240 240 246 / 88%);
+  --settings-list-bg: var(--neutral-50);
+  --settings-control-bg: rgb(255 255 255 / 68%);
+  --settings-control-shadow: var(--glass-inset), 0 0 0 0.5px var(--line), var(--shadow-xs);
+  --settings-navigation-bg: rgb(255 255 255 / 65%);
+  --settings-glass-blur: blur(36px) saturate(70%);
+  --card-bg: rgba(255, 255, 255, 0.84);
+  --menu-bg: rgba(255, 255, 255, 0.9);
+  --fill-subtle: rgb(72 72 82 / 7%);
+  --fill: rgb(72 72 82 / 11%);
+  --fill-strong: rgb(72 72 82 / 19%);
+  --fill-pressed: rgb(72 72 82 / 25%);
+  --control-off: rgb(73 73 83 / 28%);
+  --line: rgb(40 40 46 / 12%);
+  --line-strong: rgb(40 40 46 / 22%);
+  --line-faint: rgb(40 40 46 / 8%);
+  --warn: var(--caution);
+  --warn-ink: var(--caution-ink);
+
+  /* ── 玻璃材质（白昼；夜里在 .stage[data-period='night'] 覆盖） ────────────────── */
+  --glass-bg: rgb(250 250 252 / 68%);
+  --glass-bg-strong: rgb(252 252 254 / 86%);
+  --glass-line: rgba(255, 255, 255, 0.55);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.82), inset 0 0 0 0.5px rgba(255, 255, 255, 0.34);
+  --glass-shadow: 0 22px 54px rgba(16, 20, 18, 0.18), 0 4px 12px rgba(16, 20, 18, 0.09), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --glass-ink: var(--text-primary);
+  --glass-quiet: var(--text-secondary);
+  --glass-hover: var(--fill-subtle);
+  --glass-active: var(--fill);
+  --glass-hairline: var(--line);
+  --glass-hairline-strong: var(--line-strong);
+  --glass-blur: blur(32px) saturate(75%);
+  --glass-surface: var(--neutral-25);
+  /* 夜里的深色玻璃 */
+  --glass-night-bg: rgba(26, 26, 29, 0.52);
+  --glass-night-bg-strong: rgba(30, 30, 33, 0.76);
+  --glass-night-line: rgba(255, 255, 255, 0.14);
+  --glass-night-inset: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  --glass-night-shadow: 0 24px 56px rgba(0, 0, 0, 0.44), 0 4px 12px rgba(0, 0, 0, 0.26), 0 0 0 0.5px rgba(0, 0, 0, 0.3);
+  --glass-night-ink: #f5f5f7;
+  --glass-night-quiet: #b6b6bd;
+  --glass-night-hover: rgba(255, 255, 255, 0.1);
+  --glass-night-active: rgba(255, 255, 255, 0.17);
+  --glass-night-hairline: rgba(255, 255, 255, 0.14);
+  --glass-night-hairline-strong: rgba(255, 255, 255, 0.22);
+  --glass-night-surface: #1d1d20;
+
+  /* ── 圆角 ─────────────────────────────────────────────────────────────────── */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 18px;
+  --radius-3xl: 24px;
+  --radius-sheet: 30px;
+  --radius-pill: 999px;
+
+  /* ── 投影 ─────────────────────────────────────────────────────────────────── */
+  --shadow-xs: 0 1px 2px rgba(20, 22, 20, 0.06);
+  --shadow-sm: 0 2px 8px rgba(20, 22, 20, 0.1);
+  --shadow-md: 0 8px 22px rgba(16, 20, 18, 0.16);
+  --shadow-lg: 0 24px 60px rgba(16, 20, 18, 0.22);
+  --shadow-float: 0 2px 10px rgba(24, 34, 28, 0.12);
+  --shadow-panel: 0 24px 60px rgba(24, 34, 28, 0.2);
+  /* 浮在院子上的薄片（设置、捏宠工坊）：细高光 + 发丝描边 + 两层长影 */
+  --shadow-sheet:
+    inset 0 1px 0 rgba(255, 255, 255, 0.84),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.36),
+    0 0 0 0.5px rgba(0, 0, 0, 0.1),
+    0 28px 70px rgba(10, 14, 18, 0.34),
+    0 6px 18px rgba(10, 14, 18, 0.15);
+
+  /* ── 焦点与缓动 ─────────────────────────────────────────────────────────────── */
+  --focus: var(--neutral-900);
+  --focus-on-dark: var(--neutral-0);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* 旧名兼容：新样式请直接用上面的令牌 */
+  --serif: var(--font-serif);
+  --ui: var(--font-sans);
+  --fs-11: var(--text-xs);
+  --fs-12: var(--text-sm);
+  --fs-13: var(--text-base);
+  --fs-15: var(--text-lg);
+  --fs-17: var(--text-xl);
+  --r-control: var(--radius-sm);
+  --r-surface: var(--radius-xl);
+  --surface-glass: rgba(255, 255, 255, 0.95);
+}
+
+/* 育苗桌道具的剪影，与 GLB 的哑光陶土、金属壶、纸袋与玻璃瓶相配。 */
+:root {
+  --potting-plastic: #82b2a7;
+  --potting-iron: #87939d;
+  --potting-silver: #bfd2dc;
+  --potting-gold: #dcb263;
+  --potting-compost: #ca9e74;
+  --potting-pellets: #86a6a1;
+  --potting-tonic: #ba9bbd;
+  --potting-tool-edge: #594b45;
+  --potting-tool-label: #fae6b9;
+  --potting-work: #7e9a6c;
+}

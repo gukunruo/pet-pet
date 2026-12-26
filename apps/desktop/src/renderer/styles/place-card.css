@@ -1,0 +1,305 @@
+/* 问城市的那张卡片，以及卡片和设置对话框共用的城市搜索。 */
+
+.place-card {
+  /* 在右上角那一行里占自己的盒子：最多 300px，窗口窄了可以跟着缩。 */
+  flex: 0 1 300px;
+  max-width: 300px;
+  min-width: 0;
+  padding: 18px 20px 17px;
+  border-radius: var(--radius-3xl);
+  background: var(--glass-bg-strong, rgba(251, 249, 245, 0.8));
+  box-shadow: var(--glass-inset, inset 0 1px 0 rgba(255, 255, 255, 0.8)), var(--glass-shadow, 0 22px 54px rgba(12, 18, 24, 0.2));
+  -webkit-backdrop-filter: var(--glass-blur, blur(32px) saturate(180%));
+  backdrop-filter: var(--glass-blur, blur(32px) saturate(180%));
+  color: var(--glass-ink, var(--ink));
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  /* 大厅的文字带着随背景变化的描边光晕，卡片有自己的底色，不需要。 */
+  text-shadow: none;
+  text-align: left;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+.place-card-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-snug);
+  /* 折行时两边一样长，不让最后一行只剩一两个字。 */
+  text-wrap: balance;
+}
+
+.place-card-text,
+.place-card-fact,
+.place-card-reason {
+  margin: 0 0 9px;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-normal);
+  color: var(--glass-ink, var(--ink));
+}
+
+.place-card-text {
+  text-wrap: balance;
+}
+
+.place-card-fact {
+  font-variant-numeric: tabular-nums;
+  color: var(--glass-quiet, var(--ink-quiet));
+}
+
+.place-card-fact span {
+  white-space: nowrap;
+}
+
+.place-card-warn {
+  margin: 0 0 9px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  text-wrap: balance;
+}
+
+/* 和天气区那盏小灯一样：琥珀色表示这件事要留意。定位失败的原因前面也点这一盏。 */
+.place-card-warn::before,
+.place-card-reason::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--caution);
+  vertical-align: 1px;
+}
+
+.place-card-note {
+  margin: 9px 0 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--glass-quiet, var(--ink-quiet));
+}
+
+.place-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 两个按钮在左，「先不用」靠右：一行里主次分明，谁是次要的一眼看得出来。 */
+.place-card-button {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-hover, rgba(60, 60, 67, 0.07));
+  color: var(--glass-ink, var(--ink));
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-normal);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.place-card-button:hover {
+  background: var(--glass-active, rgba(60, 60, 67, 0.13));
+}
+
+.place-card-button:active {
+  transform: scale(0.96);
+}
+
+.place-card-button.is-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+  box-shadow: 0 1px 2px rgba(24, 36, 28, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.place-card-button.is-primary:hover {
+  background: var(--accent-hover);
+}
+
+.place-card-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.place-card-link {
+  margin-left: auto;
+  padding: 7px 4px;
+  border: 0;
+  background: none;
+  color: var(--glass-quiet, var(--ink-quiet));
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.place-card-link:hover {
+  color: var(--glass-ink, var(--ink));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.place-card .city-picker {
+  margin-top: 10px;
+}
+
+/* 城市搜索 */
+
+.city-picker {
+  /* 只给读屏软件听的那句话定位在这里，不跑到别处去；结果列表也浮在它下面。 */
+  position: relative;
+}
+
+.city-picker-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--glass-hairline-strong, var(--line-strong));
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--glass-ink, var(--ink));
+  font-size: var(--text-base);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.city-picker-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.city-picker-input::placeholder {
+  color: var(--glass-quiet, var(--ink-faint));
+}
+
+.city-picker-status {
+  margin: 6px 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--glass-quiet, var(--ink-quiet));
+}
+
+.city-picker-status:empty {
+  display: none;
+}
+
+/* 有结果时这句话只给读屏软件听。 */
+.city-picker-status.is-silent {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 结果浮在输入框下面：下面的按钮和说明不会被它顶下去。 */
+.city-picker-results {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 5px;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid var(--glass-hairline, var(--line));
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg-strong, var(--surface));
+  -webkit-backdrop-filter: var(--glass-blur, blur(32px) saturate(180%));
+  backdrop-filter: var(--glass-blur, blur(32px) saturate(180%));
+  box-shadow: var(--glass-shadow, var(--shadow-float));
+  list-style: none;
+  animation: popup-in-sheet 180ms var(--ease-out) both;
+}
+
+@keyframes popup-in-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.city-picker-results li + li {
+  border-top: 1px solid var(--glass-hairline, var(--line));
+}
+
+/* 写上 button 是为了在设置对话框里也压得过那里的 `.settings button`。 */
+.city-picker button.city-picker-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  width: 100%;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--glass-ink, var(--ink));
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.city-picker button.city-picker-option:hover {
+  background: var(--glass-hover, rgba(35, 59, 46, 0.08));
+}
+
+/* 城市名重、地区轻：同名的城市靠后面这半句分清。 */
+.city-picker-name {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.city-picker-region {
+  font-size: var(--text-sm);
+  color: var(--glass-quiet, var(--ink-quiet));
+}
+
+.place-card-button:focus-visible {
+  outline: 2px solid var(--glass-ink, var(--focus));
+  outline-offset: 2px;
+}
+
+.city-picker-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 焦点环画在行里面：列表会滚动，外面那一圈会被裁掉。 */
+.city-picker button.city-picker-option:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .place-card,
+  .city-picker-results {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+    color: var(--ink);
+    --glass-ink: var(--ink);
+    --glass-quiet: var(--ink-quiet);
+    --glass-hover: var(--fill-subtle);
+    --glass-active: var(--fill);
+  }
+}

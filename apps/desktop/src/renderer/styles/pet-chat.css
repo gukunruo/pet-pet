@@ -1,0 +1,297 @@
+.pet-chat {
+  position: fixed;
+  z-index: 21;
+  inset: 56px 16px 82px auto;
+  display: flex;
+  flex-direction: column;
+  width: min(348px, calc(100% - 32px));
+  max-height: 680px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-3xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+  color: var(--text-primary);
+  font: var(--text-md) / var(--leading-normal) var(--font-sans);
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+}
+
+.pet-chat[hidden] {
+  display: none;
+}
+
+/* 聊天拉近镜头后，窄窗的预览胶囊会移到页头中央。 */
+@media (max-width: 1080px) {
+  .app:has(.preview-pill) > .pet-chat {
+    top: 90px;
+  }
+}
+
+.pet-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pet-chat-head h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.pet-chat button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.pet-chat button:hover:not(:disabled) {
+  background: var(--accent-soft-hover);
+}
+
+.pet-chat button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+
+.pet-chat :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pet-chat-transcript {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pet-chat-transcript:focus-visible {
+  outline-offset: -3px;
+}
+
+.pet-chat-empty {
+  margin: auto 0;
+  color: var(--text-secondary);
+}
+
+.pet-chat-empty p {
+  margin: 0 0 10px;
+}
+
+.pet-chat-turn {
+  align-self: flex-start;
+  max-width: 94%;
+}
+
+.pet-chat-turn[data-role='user'] {
+  align-self: flex-end;
+  text-align: right;
+}
+
+.pet-chat-turn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.pet-chat .pet-chat-speech {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 7px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: var(--text-sm);
+}
+
+.pet-chat .pet-chat-speech[data-playing='true'] {
+  background: var(--accent-soft);
+}
+
+.pet-chat-speech-error {
+  margin: 5px 0 0;
+  color: var(--negative-ink);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.pet-chat-turn span,
+.pet-chat-status,
+.pet-chat-note,
+.pet-chat-compose-row span {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.pet-chat-turn p {
+  margin: 3px 0 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--fill-subtle);
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pet-chat-turn[data-role='user'] p {
+  background: var(--neutral-100);
+}
+
+.pet-chat-status,
+.pet-chat-error p,
+.pet-chat-compose > .pet-chat-error,
+.pet-chat-note {
+  margin: 0;
+}
+
+.pet-chat-error {
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--negative-surface);
+  color: var(--negative-ink);
+  font-size: var(--text-base);
+}
+
+.pet-chat-error button {
+  margin: 4px 6px 0 0;
+  background: var(--surface);
+}
+
+.pet-chat-compose {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.pet-chat-label {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.pet-chat-compose textarea {
+  width: 100%;
+  min-height: 56px;
+  max-height: 100px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.pet-chat-compose-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pet-chat-compose button[type='submit'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pet-chat-compose button[type='submit']:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.pet-chat-voice,
+.pet-chat .pet-chat-mic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pet-chat .pet-chat-mic[data-recording='true'] {
+  background: var(--negative-surface);
+  color: var(--negative-ink);
+}
+
+.desktop-chat-window,
+.desktop-chat-window body {
+  overflow: hidden;
+  margin: 0;
+  background: var(--surface);
+}
+
+.desktop-chat-window .pet-chat {
+  inset: 0;
+  width: auto;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.desktop-chat-window .pet-chat-head {
+  -webkit-app-region: drag;
+}
+
+.desktop-chat-window .pet-chat-head button {
+  -webkit-app-region: no-drag;
+}
+
+/* 矮窗先把留白让给聊天记录；小院聊天即使没配模型也需要完整露出问候与设置按钮。 */
+@media (max-height: 550px) {
+  :is(.app > .pet-chat, .pet-chat:has(.pet-chat-model)) .pet-chat-head { padding: 6px 10px 6px 14px; }
+  :is(.app > .pet-chat, .pet-chat:has(.pet-chat-model)) .pet-chat-transcript { padding: 8px 14px; gap: 8px; }
+  :is(.app > .pet-chat, .pet-chat:has(.pet-chat-model)) .pet-chat-compose { padding: 7px 12px 9px; gap: 4px; }
+
+  /* 放大草稿或遇到多行反馈时，整张卡可额外滚动，不把输入区压进底栏。 */
+  .app > .pet-chat {
+    overflow-y: auto;
+    scroll-padding-block: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .app > .pet-chat :is(.pet-chat-head, .pet-chat-compose) { flex: none; }
+  .app > .pet-chat .pet-chat-transcript {
+    min-height: 90px;
+    scroll-padding-block: 6px;
+  }
+  .app > .pet-chat:not(:has(.pet-chat-model)) .pet-chat-compose textarea {
+    min-height: 48px;
+    height: 48px;
+    padding-block: 4px;
+  }
+
+  /* 模型快捷选择多占一行，维持原有的紧凑输入区和读屏提示。 */
+  .pet-chat:has(.pet-chat-model) .pet-chat-compose textarea { min-height: 42px; height: 42px; resize: none; }
+  .pet-chat:has(.pet-chat-model) #pet-chat-hint,
+  .pet-chat:has(.pet-chat-model) #pet-chat-voice-note[data-voice-ready='false'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 550px) and (max-width: 720px) {
+  /* 小院底栏在窄窗更贴底，聊天可以多用 6px，仍留下可见间隔。 */
+  .app > .pet-chat { bottom: 76px; }
+}

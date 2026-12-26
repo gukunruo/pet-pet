@@ -1,0 +1,7 @@
+{
+  "monochrome": { "name": "黑白", "top": "#171717", "base": "#080808", "shadow": "#000000", "pets": ["#ffffff", "#ffffff"] },
+  "pine": { "name": "松绿", "top": "#376451", "base": "#1b3b31", "shadow": "#142d25" },
+  "dusk": { "name": "暮蓝", "top": "#4b6d9d", "base": "#223858", "shadow": "#15253d" },
+  "mist": { "name": "雾紫", "top": "#776b9e", "base": "#4a3c66", "shadow": "#2e2347" },
+  "graphite": { "name": "暖石墨", "top": "#62595e", "base": "#302d34", "shadow": "#241f26" }
+}

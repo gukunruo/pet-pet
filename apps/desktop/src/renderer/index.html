@@ -3,10 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>皮一下</title>
+    <title>pet pet</title>
+    <!-- 独立的阻塞脚本在首屏绘制前设置配色，不等 React 或天气。 -->
+    <script src="/launch-tone.js"></script>
+    <link rel="icon" href="./assets/pet-pet-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles/lobby.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="./src.tsx"></script>
+    <div id="root">
+      <div class="veil">
+        <div class="brand" role="img" aria-label="pet pet">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-wordmark" aria-hidden="true"></span>
+        </div>
+        <span class="veil-line" role="progressbar" aria-label="正在载入小院"></span>
+      </div>
+    </div>
+    <script type="module" src="./main.tsx"></script>
   </body>
 </html>

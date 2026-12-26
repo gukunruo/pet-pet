@@ -1,11 +1,11 @@
 {
-  "name": "pi-pet",
+  "name": "pet-pet",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.24.0",
   "scripts": {
-    "dev": "pnpm --filter @pi-pet/desktop dev",
+    "dev": "pnpm --filter @pet-pet/desktop dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck"
   },

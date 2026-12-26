@@ -1,0 +1,266 @@
+/* 天气块后面的天气与天象详情。它是挂在天气块下面的弹出层：玻璃质感的表面，轻的阴影。 */
+.weather-panel {
+  position: absolute;
+  z-index: 7;
+  /* Under the weather block and its links; short enough to stop above the bottom bar. */
+  top: calc(100% + 10px);
+  right: 0;
+  width: 312px;
+  /* 默认 1280×820 窗口里整块内容都能放下，不用滚；窗口矮的时候仍然在上方留出安全距离、不碰到底栏。 */
+  max-height: min(600px, calc(100vh - 220px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 18px 14px;
+  border: 0;
+  border-radius: var(--radius-3xl);
+  color: var(--glass-ink, var(--ink));
+  background: var(--glass-bg-strong, var(--surface));
+  box-shadow: var(--glass-inset, none), var(--glass-shadow, var(--shadow-float));
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  /* 大厅的文字带着随背景变化的描边光晕，面板有自己的底色，不需要。 */
+  text-shadow: none;
+  text-align: left;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-soft) transparent;
+  transform-origin: 100% 0;
+  animation: weather-panel-in 200ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+/* 装不下的内容在底边淡出，而不是在句子中间被切掉。滚到底之后整段都看得见。 */
+.weather-panel.is-fading:not(:focus-visible, :has(:focus-visible)) {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+
+.weather-panel:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+@keyframes weather-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.weather-panel section + section {
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 0.5px solid var(--glass-hairline, var(--line));
+}
+
+.weather-panel h3 {
+  margin: 0 0 9px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  color: var(--glass-quiet, var(--ink-quiet));
+}
+
+.weather-panel button {
+  padding: 6px 13px;
+  border: 1px solid var(--glass-hairline-strong, var(--line-strong));
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--glass-ink, var(--ink));
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out, ease), transform 140ms var(--ease-out, ease);
+}
+
+.weather-panel button:not([aria-disabled='true']):hover {
+  background: var(--glass-hover, rgba(35, 59, 46, 0.08));
+}
+
+.weather-panel button:not([aria-disabled='true']):active {
+  transform: scale(0.96);
+}
+
+.weather-panel button[aria-disabled='true'] {
+  color: var(--glass-quiet, var(--ink-quiet));
+  cursor: default;
+}
+
+/* 加载或取不到时，详情里交代当前状态。 */
+.wp-state {
+  margin: 0;
+  padding: 2px 0;
+  font-size: var(--text-base);
+}
+
+/* 此刻：体感、湿度、风，以及这份数据的时刻。 */
+.wp-now {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+}
+
+.wp-updated {
+  margin: 3px 0 0;
+  font-size: var(--text-xs);
+  color: var(--glass-quiet, var(--ink-quiet));
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* 天象：一条白昼弧线，下面是月相。 */
+.wp-arc {
+  margin: 0 0 12px;
+  color: var(--glass-quiet, var(--ink-quiet));
+}
+
+.wp-arc .day-arc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-normal);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.wp-arc svg {
+  flex: none;
+}
+
+/* 面板底部的两个小动作。 */
+.wp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--glass-hairline, var(--line));
+}
+
+/* 和天气区那盏小灯一样：琥珀色表示这份数据要留意。 */
+.wp-notice {
+  margin: 0 0 12px;
+  font-size: var(--text-xs);
+  color: var(--caution-ink);
+}
+
+.wp-notice::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--caution);
+  vertical-align: 1px;
+}
+
+/* 未来一天的气温：一条折线、等距标出的时刻和终点，和一条降水可能性的浅蓝。 */
+.wp-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wp-chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wp-chart-dot {
+  fill: var(--accent);
+}
+
+/* 折线从数字后面经过时，描边让数字仍然读得清。 */
+.wp-chart-temp {
+  fill: var(--glass-ink, var(--ink));
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums lining-nums;
+  paint-order: stroke;
+  stroke: var(--glass-bg-strong, var(--surface));
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.wp-chart-hour {
+  fill: var(--glass-quiet, var(--ink-quiet));
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.wp-chart-hour.is-now {
+  fill: var(--glass-ink, var(--ink));
+  font-weight: var(--weight-semibold);
+}
+
+/* 「明天」比时刻还小一号：它是补充，不是又一个刻度。 */
+.wp-chart-day {
+  fill: var(--glass-quiet, var(--ink-quiet));
+  font-size: var(--text-2xs);
+}
+
+/* 「现在」那条细竖线。 */
+.wp-chart-now {
+  stroke: var(--glass-quiet, var(--ink-quiet));
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.wp-chart-rain {
+  fill: var(--rain);
+}
+
+.wp-chart-legend {
+  fill: var(--glass-quiet, var(--ink-quiet));
+  font-size: var(--text-xs);
+}
+
+.wp-sky {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+}
+
+.wp-sky dt {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-normal);
+  color: var(--glass-quiet, var(--ink-quiet));
+}
+
+.wp-sky dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-normal);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* 数据从哪来，以及它不表示什么。 */
+.wp-notes p {
+  margin: 0 0 3px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--glass-quiet, var(--ink-quiet));
+  text-wrap: balance;
+}
+
+/* 和大厅布局同一个断点：窄于它时面板收窄，不会碰到苔苔。 */
+@media (max-width: 940px) {
+  .weather-panel {
+    width: 300px;
+  }
+}

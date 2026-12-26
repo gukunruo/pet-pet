@@ -1,0 +1,717 @@
+/* 镜头对准某样东西时左下角的那张玻璃卡片。材质和首页的玻璃、设置薄片是一套。 */
+
+.focus-card {
+  position: absolute;
+  z-index: 6;
+  left: 36px;
+  bottom: 100px;
+  width: 316px;
+  max-width: calc(100% - 48px);
+  max-height: calc(100% - 140px);
+  overflow-y: auto;
+  padding: 15px 16px 16px;
+  border-radius: var(--radius-3xl);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  font-family: var(--font-sans);
+  text-shadow: none;
+  pointer-events: auto;
+  transform-origin: 0 100%;
+  animation: focus-card-in 300ms var(--ease-out) both;
+  transition: background-color 400ms ease, box-shadow 400ms ease, color 400ms ease;
+}
+
+@keyframes focus-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.focus-proportions {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.focus-proportion {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  font-size: var(--fs-13);
+}
+
+.focus-proportion > span {
+  color: var(--glass-quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-proportion input {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  min-block-size: 26px;
+  margin: 0;
+  accent-color: var(--glass-ink);
+}
+
+.focus-proportion input:focus-visible {
+  outline: 2px solid var(--glass-ink);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.focus-proportion-message {
+  flex-basis: 100%;
+  order: 1;
+}
+
+.focus-proportion-message .focus-text {
+  margin: 0;
+}
+
+.focus-proportion-message .focus-proportion-feedback {
+  color: var(--glass-ink);
+}
+
+.focus-proportion-controls .focus-actions {
+  margin-top: 8px;
+}
+
+.focus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+  margin-bottom: 2px;
+}
+
+.focus-kunpeng-head {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.focus-kunpeng-head .focus-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.focus-kunpeng-head .focus-proportion-toggle {
+  padding-inline: 8px;
+}
+
+.focus-kunpeng-head .focus-close {
+  flex: none;
+}
+
+.focus-kicker {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  color: var(--glass-quiet);
+}
+
+.focus-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass-hover);
+  color: var(--glass-quiet);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), color 150ms ease, transform 140ms var(--ease-out);
+}
+
+.focus-close:hover {
+  background: var(--glass-active);
+  color: var(--glass-ink);
+}
+
+.focus-close:active {
+  transform: scale(0.92);
+}
+
+.focus-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-title);
+}
+
+.focus-text {
+  margin: 0 0 12px;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--glass-quiet);
+}
+
+.focus-text-tight {
+  margin-bottom: 10px;
+}
+
+/* 树的详细：两列小格子，成长、浇水、施肥、下一阶段。 */
+.focus-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0 0 11px;
+}
+
+.focus-stats > div {
+  padding: 8px 10px 9px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-hover);
+}
+
+.focus-stats dt {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  color: var(--glass-quiet);
+}
+
+.focus-stats dd {
+  margin: 2px 0 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-normal);
+  color: var(--glass-ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.focus-progress {
+  height: 6px;
+  margin: 2px 0 10px;
+  border-radius: 3px;
+  background: var(--glass-hover);
+  overflow: hidden;
+}
+
+.focus-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--neutral-600), var(--accent));
+  transition: width 420ms var(--ease-out);
+}
+
+.focus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.focus-btn {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-hover);
+  color: var(--glass-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), transform 140ms var(--ease-out), opacity 150ms ease;
+}
+
+.focus-btn:hover {
+  background: var(--glass-active);
+}
+
+.focus-lamp-actions {
+  gap: 6px;
+}
+
+.focus-lamp-actions .focus-btn {
+  padding-inline: 10px;
+}
+
+.focus-btn:active {
+  transform: scale(0.96);
+}
+
+.focus-btn:is(:disabled, [aria-disabled='true']) {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+
+.focus-btn.is-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+  box-shadow:
+    0 1px 2px rgba(24, 36, 28, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.focus-btn.is-accent:hover {
+  background: var(--accent-hover);
+}
+
+.focus-btn.is-accent:is(:disabled, [aria-disabled='true']) {
+  background: var(--accent);
+  opacity: 0.45;
+}
+
+.stage[data-period='night'] .focus-btn.is-accent {
+  background: var(--glass-night-ink);
+  color: var(--neutral-900);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.stage[data-period='night'] .focus-btn.is-accent:hover {
+  background: var(--neutral-100);
+}
+
+.focus-btn:focus-visible,
+.focus-close:focus-visible,
+.focus-chip:focus-visible,
+.focus-letter:focus-visible,
+.focus-archive-toggle:focus-visible {
+  outline: 2px solid var(--glass-ink);
+  outline-offset: 2px;
+}
+
+.focus-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.focus-chip {
+  height: 34px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-hover);
+  color: var(--glass-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), color 160ms ease, transform 140ms var(--ease-out);
+}
+
+.focus-chip:hover {
+  background: var(--glass-active);
+}
+
+.focus-chip:active {
+  transform: scale(0.96);
+}
+
+.focus-chip[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+  box-shadow:
+    0 1px 2px rgba(24, 36, 28, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.stage[data-period='night'] .focus-chip[aria-pressed='true'] {
+  background: var(--glass-night-ink);
+  color: var(--neutral-900);
+}
+
+/* 长归档只滚动信件，页头操作和标题留在原位。 */
+.focus-card[data-view='mailbox'] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.focus-card[data-view='mailbox'] > :is(.focus-head, .focus-title) {
+  flex: none;
+}
+
+.focus-mail-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--glass-quiet) transparent;
+}
+
+.focus-btn.focus-mail-collapse {
+  height: 26px;
+  margin-inline: auto 8px;
+  padding-inline: 9px;
+  font-size: var(--text-xs);
+}
+
+.focus-letters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-xl);
+  background: var(--glass-hover);
+  overflow: hidden;
+}
+
+.focus-letters li + li {
+  border-top: 0.5px solid var(--glass-hairline);
+}
+
+.focus-letter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--glass-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  letter-spacing: var(--tracking-normal);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.focus-letter:hover {
+  background: var(--glass-active);
+}
+
+.focus-letter:focus-visible,
+.focus-archive-toggle:focus-visible {
+  outline-offset: -2px;
+}
+
+.focus-letter-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.focus-letter[data-unread='true'] .focus-letter-dot {
+  background: var(--negative);
+}
+
+.focus-letter-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-regular);
+}
+
+.focus-letter[data-unread='true'] .focus-letter-title {
+  font-weight: var(--weight-semibold);
+}
+
+.focus-letter-date {
+  flex: none;
+  font-size: var(--text-xs);
+  color: var(--glass-quiet);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.focus-letter-body {
+  margin: 0;
+  padding: 0 12px 12px 26px;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--glass-quiet);
+}
+
+/* 以前的信：旧信和节令小事件留底，可展开回看。 */
+.focus-archive {
+  margin-top: 10px;
+}
+
+.focus-archive-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--glass-quiet);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.focus-archive-toggle:hover {
+  background: var(--glass-hover);
+  color: var(--glass-ink);
+}
+
+.focus-archive-toggle svg {
+  flex: none;
+  transition: transform 160ms var(--ease-out);
+}
+
+.focus-archive-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.focus-archive-count {
+  margin-left: auto;
+  font-weight: var(--weight-medium);
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.focus-archive-count[data-unread='true'] {
+  color: var(--negative);
+  font-weight: var(--weight-semibold);
+}
+
+.focus-letters-old {
+  margin-top: 6px;
+}
+
+.focus-letters-old .focus-letter-title {
+  font-weight: var(--weight-regular);
+}
+
+.focus-note {
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-hover);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--glass-ink);
+}
+
+.app.bare .focus-card,
+.app[data-settings='open'] .focus-card {
+  display: none;
+}
+
+@container (max-width: 900px) {
+  .focus-card {
+    left: 20px;
+    bottom: 88px;
+    width: 296px;
+  }
+}
+
+@container (max-width: 720px) {
+  .focus-card {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    bottom: 78px;
+  }
+
+  /* 小卡留在左下，不挡住庭院反馈和屋内漫游的行进方向。 */
+  .focus-card:is([data-view='tree'], [data-view='tea'], [data-view='pond'], [data-view='house'], [data-view='interior'], [data-view='lamp'], [data-view='kunpeng'], [data-mail-reading='false']) {
+    right: auto;
+    width: 236px;
+    max-width: calc(100% - 24px);
+  }
+
+  /* 看目录时给信箱让位；拆开任一封信时保留原本的正文宽度。 */
+  .focus-card[data-mail-reading='false'] {
+    padding: 12px;
+  }
+
+  .focus-card[data-mail-reading='false'] .focus-title {
+    margin-bottom: 6px;
+    font-size: var(--text-2xl);
+  }
+
+  .focus-card[data-mail-reading='false'] .focus-letter-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .focus-card[data-view='tea'] .focus-text {
+    text-wrap: pretty;
+  }
+
+  .focus-card[data-view='tea'] .focus-btn {
+    padding-inline: 11px;
+  }
+
+  /* 两根滑杆与保存状态同时可见，三项操作在窄窗也保持同排。 */
+  .focus-card[data-view='kunpeng'] {
+    padding: 12px;
+  }
+
+  .focus-card[data-view='kunpeng'] .focus-actions {
+    gap: 6px;
+  }
+
+  .focus-card[data-view='kunpeng'] .focus-btn {
+    padding-inline: 6px;
+  }
+
+  /* 露出灯窗，四项操作同排，不缩小字号或按钮高度。 */
+  .focus-card[data-view='lamp'] {
+    padding: 12px;
+  }
+
+  .focus-card[data-view='lamp'] .focus-text {
+    text-wrap: pretty;
+  }
+
+  .focus-lamp-actions .focus-btn {
+    padding-inline: 6px;
+  }
+
+  /* 屋内观景与漫游使用同一张小卡，三个操作不换行、不缩小字号。 */
+  .focus-card[data-view='interior'] {
+    padding: 12px;
+  }
+
+  .focus-card[data-view='interior'] .focus-text {
+    text-wrap: balance;
+  }
+
+  .focus-card[data-view='interior'] .focus-actions {
+    gap: 6px;
+  }
+
+  .focus-card[data-view='interior'] .focus-btn {
+    padding-inline: 9px;
+  }
+
+  /* 小树保留长势、说明和操作反馈，收紧留白而不缩小正文。 */
+  .focus-card[data-view='tree'] {
+    padding: 12px;
+  }
+
+  .focus-card[data-view='tree'] .focus-title {
+    margin-bottom: 6px;
+    font-size: var(--text-2xl);
+  }
+
+  .focus-card[data-view='tree'] :is(.focus-progress, .focus-stats, .focus-text, .focus-note) {
+    margin-bottom: 6px;
+  }
+
+  .focus-card[data-view='tree'] :is(.focus-stats > div, .focus-note) {
+    padding: 5px 8px;
+  }
+
+  /* 两项冷却同时出现时，三个照料操作仍能留在同一行。 */
+  .focus-card[data-view='tree'] .focus-actions {
+    gap: 6px;
+  }
+
+  .focus-card[data-view='tree'] .focus-btn {
+    padding-inline: 8px;
+  }
+
+  /* 等待和冷却文案会变长，给池塘操作固定两列，不随计时换行。 */
+  .focus-card[data-view='pond'] .focus-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 观景只留标题、调比例和返回，不让编辑卡一直占着翼尖与尾部。 */
+.focus-card[data-view='kunpeng'][data-proportions='closed'] {
+  width: max-content;
+  padding: 8px 10px 8px 12px;
+}
+
+.focus-card[data-proportions='closed'] .focus-title {
+  margin-inline-end: 4px;
+  font-size: var(--text-lg);
+}
+
+/* 展开时借用上方云天，保留两根完整滑杆，把鲲鹏与底栏都留给用户。 */
+@container (min-width: 620px) {
+  .focus-card[data-view='kunpeng'][data-proportions='open'] {
+    inset-inline: 12px;
+    top: 54px;
+    bottom: auto;
+    width: 620px;
+    max-width: calc(100% - 24px);
+    margin-inline: auto;
+    padding: 8px 12px;
+  }
+
+  /* 临时预览天气时，不盖住「回到此刻」。 */
+  .top:has(.preview-pill) ~ .focus-card[data-view='kunpeng'][data-proportions='open'] {
+    top: 82px;
+  }
+
+  .focus-card[data-proportions='open'] .focus-kunpeng-head {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .focus-card[data-proportions='open'] .focus-title {
+    flex: none;
+  }
+
+  .focus-proportion-message {
+    flex: 1;
+    order: 0;
+  }
+
+  .focus-proportion-controls:not([hidden]) {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 6px;
+  }
+
+  .focus-proportion-controls .focus-proportions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1 1 248px;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .focus-proportion-controls .focus-actions {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .focus-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+    color: var(--ink);
+    --glass-ink: var(--ink);
+    --glass-quiet: var(--ink-quiet);
+    --glass-hover: var(--fill-subtle);
+    --glass-active: var(--fill);
+    --glass-hairline: var(--line);
+  }
+}

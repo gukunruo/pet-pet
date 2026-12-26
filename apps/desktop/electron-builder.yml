@@ -1,0 +1,25 @@
+# Local, unsigned macOS build for this milestone. Signing, notarisation, a dmg and Windows are later work.
+appId: dev.mellow.app
+productName: pet pet
+directories:
+  output: release
+# Package the Electron runtime that is already installed with the project instead of downloading it again.
+electronDist: node_modules/electron/dist
+files:
+  - out/**/*
+  - licenses/**/*
+  - package.json
+extraResources:
+  - from: build
+    to: brand
+    filter:
+      - icon*.png
+      - tray*.png
+mac:
+  identity: null
+  icon: build/icon.icns
+  target:
+    - dir
+  extendInfo:
+    CFBundleDisplayName: pet pet
+    NSMicrophoneUsageDescription: pet pet 在你点击录音后使用麦克风，将你想对宠物说的话转成文字。

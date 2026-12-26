@@ -1,5 +1,6 @@
 {
-  "name": "@pi-pet/desktop",
+  "name": "@pet-pet/desktop",
+  "productName": "pet pet",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,19 +8,26 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "typecheck": "tsc --noEmit",
+    "dist:mac": "electron-vite build && electron-builder --mac --dir",
+    "brand:icons": "electron ../../tools/brand/export-icons.cjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
+    "@types/suncalc": "^1.9.2",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "@xmldom/xmldom": "0.8.15",
     "electron": "^33.3.0",
+    "electron-builder": "26.18.0",
     "electron-vite": "^2.3.0",
+    "lunar-javascript": "1.7.9",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "suncalc": "^2.1.4",
+    "three": "^0.180.0",
     "typescript": "^5.7.2",
     "vite": "^5.4.0"
   }

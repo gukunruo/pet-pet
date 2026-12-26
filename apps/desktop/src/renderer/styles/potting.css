@@ -1,0 +1,247 @@
+/* 只有控制件铺玻璃；陶盆、育苗桌与小蜗牛都在原三维画布里。 */
+.potting-view {
+  --bench-paper: var(--glass-surface, var(--sheet-bg-solid));
+  --bench-ink: var(--glass-ink);
+  --bench-quiet: var(--glass-quiet);
+  --bench-line: var(--glass-hairline-strong);
+  --bench-focus: var(--focus);
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  color: var(--bench-ink);
+  font: var(--text-base)/var(--leading-snug) var(--font-sans);
+}
+
+.stage[data-period='night'] .potting-view { --bench-focus: var(--focus-on-dark); }
+.potting-view[hidden], .bottom[data-potting-hidden], .potting-shelf[hidden] { display: none; }
+
+.potting-top {
+  position: absolute;
+  inset: 24px 12px auto;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  padding: 4px;
+  border: 1px solid var(--bench-line);
+  border-radius: var(--radius-pill);
+  pointer-events: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.potting-top, .potting-pin, .potting-dock {
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+.potting-title { padding-inline: 2px 5px; white-space: nowrap; }
+.potting-title h2 {
+  margin: 0;
+  font: var(--weight-semibold) var(--text-lg)/var(--leading-snug) var(--font-serif);
+}
+.potting-balance {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  padding-inline: 7px;
+  border-inline: 1px solid var(--bench-line);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.potting-balance .potting-icon { width: 15px; height: 15px; }
+
+.potting-pin {
+  position: absolute;
+  inset: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  color: var(--bench-ink);
+  cursor: pointer;
+  border: 1px solid var(--bench-line);
+  border-radius: var(--radius-pill);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font: var(--weight-semibold) var(--text-base)/1 var(--font-sans);
+}
+.potting-pin[data-index='0'] { left: var(--pot-x-0, 35%); top: var(--pot-y-0, 43%); }
+.potting-pin[data-index='1'] { left: var(--pot-x-1, 65%); top: var(--pot-y-1, 43%); }
+.potting-pin[data-index='2'] { left: var(--pot-x-2, 35%); top: var(--pot-y-2, 56%); }
+.potting-pin[data-index='3'] { left: var(--pot-x-3, 65%); top: var(--pot-y-3, 56%); }
+.potting-pin[data-index='4'] { left: var(--pot-x-4, 73%); top: var(--pot-y-4, 43%); }
+.potting-pin[data-index='5'] { left: var(--pot-x-5, 73%); top: var(--pot-y-5, 56%); }
+.potting-pin[aria-pressed='true'] { color: var(--bench-paper); background: var(--bench-ink); }
+.potting-pin-ready {
+  position: absolute;
+  inset: 3px 3px auto auto;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+
+.potting-dock {
+  position: absolute;
+  inset: auto max(12px, calc(50% - 314px)) 18px;
+  border-radius: var(--radius-xl);
+  padding: 9px 12px;
+  pointer-events: auto;
+}
+.reduce-transparency .potting-view :is(.potting-top, .potting-dock, .potting-pin:not([aria-pressed='true'])) {
+  background: var(--bench-paper);
+  backdrop-filter: none;
+}
+.potting-care, .potting-tools, .potting-exchange, .potting-feedback { display: flex; align-items: center; gap: 7px; }
+.potting-care { min-height: 46px; justify-content: space-between; }
+.potting-current { min-width: 0; }
+.potting-current h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: var(--weight-semibold) var(--text-xl)/var(--leading-snug) var(--font-sans);
+  margin: 0;
+}
+.potting-current h3 span {
+  color: var(--bench-quiet);
+  font: var(--weight-medium) var(--text-sm)/var(--leading-snug) var(--font-sans);
+  white-space: nowrap;
+}
+.potting-dock p { font-size: var(--text-sm); color: var(--bench-quiet); margin: 0; }
+.potting-tools { flex: 0 0 auto; }
+.potting-tool, .potting-item {
+  -webkit-app-region: no-drag;
+  border: 0;
+  background: transparent;
+  color: var(--bench-ink);
+  min-width: 0;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  min-height: 44px;
+  font: var(--weight-medium) var(--text-sm)/var(--leading-snug) var(--font-sans);
+}
+.potting-tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.potting-tool[aria-expanded='true'], .potting-item[aria-pressed='true'] {
+  background: var(--glass-active);
+  box-shadow: inset 0 -2px var(--bench-quiet);
+}
+.potting-tool:hover, .potting-item:hover { background: var(--glass-hover); }
+.potting-item[data-preview] { border-color: var(--bench-quiet); }
+.potting-tool[aria-disabled='true'], .potting-item[aria-disabled='true'] { color: var(--bench-quiet); cursor: default; }
+.potting-item[aria-disabled='true'] .potting-icon { opacity: .7; }
+.potting-tool.potting-primary:not([aria-disabled='true']) {
+  min-width: 94px;
+  font-weight: var(--weight-semibold);
+  background: var(--bench-ink);
+  color: var(--bench-paper);
+}
+.potting-tool.potting-primary:hover:not([aria-disabled='true']) { opacity: .83; }
+.potting-shelf { padding: 4px 0; }
+.potting-dock .potting-shelf-hint { margin-block-end: 3px; }
+.potting-choices { display: grid; gap: 5px; }
+.potting-cans { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.potting-feeds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.potting-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-align: start;
+  border: 1px solid var(--glass-hairline);
+}
+.potting-item-copy { display: grid; gap: 1px; line-height: 1.25; }
+.potting-item-copy small, .potting-item-copy em { font-size: var(--text-xs); font-style: normal; }
+.potting-item-copy small { color: var(--bench-quiet); }
+.potting-item-copy em { font-weight: var(--weight-semibold); }
+.potting-icon { display: block; flex: 0 0 auto; width: 22px; height: 22px; }
+.potting-top .potting-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-color: transparent;
+  padding-inline: 5px;
+  min-width: 32px;
+}
+.potting-nav .potting-icon { width: 18px; height: 18px; }
+.potting-top > .potting-expansion-nav[aria-expanded='true'] { background: var(--glass-active); }
+.potting-seeds { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.potting-seed-item {
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px 2px;
+  text-align: center;
+}
+.potting-seed-item .potting-icon { width: 19px; height: 19px; }
+.potting-seed-item small { color: var(--bench-quiet); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.potting-expansion h4 { margin: 0 0 2px; font: var(--weight-semibold) var(--text-base)/var(--leading-snug) var(--font-sans); }
+.potting-expansion .potting-button { flex: 0 0 auto; }
+.potting-snail, .potting-snail-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--bench-quiet);
+  font-size: var(--text-xs);
+}
+.potting-snail-status .potting-icon, .potting-snack .potting-icon { width: 16px; height: 16px; }
+.potting-view .potting-snack {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-xs);
+  min-height: 24px;
+  padding: 0 6px;
+}
+.potting-exchange-action { display: inline-flex; align-items: center; }
+.potting-exchange-action .potting-icon { width: 24px; height: 22px; }
+#potting-feed-tip { margin: 0 0 3px; }
+@media (max-width: 570px) {
+  .potting-item { gap: 2px; }
+  .potting-item .potting-icon { width: 26px; height: 24px; }
+  .potting-choices { gap: 3px; }
+  .potting-feedback { flex-wrap: wrap; }
+  .potting-seeds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.potting-exchange { border-top: 1px solid var(--bench-line); padding-top: 5px; margin-top: 5px; justify-content: space-between; }
+.potting-feedback { min-height: 26px; justify-content: space-between; padding-top: 3px; border-top: 1px solid var(--bench-line); }
+.potting-button {
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+  min-height: 32px;
+  padding: 3px 10px;
+  border: 1px solid var(--bench-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--bench-ink);
+  font: var(--weight-medium) var(--text-sm)/var(--leading-snug) var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.potting-button:hover:not([aria-disabled='true']) { background: var(--glass-hover); }
+.potting-button[aria-disabled='true'] { color: var(--bench-quiet); cursor: default; }
+.potting-view button:focus-visible { outline: 2px solid var(--bench-focus); outline-offset: 2px; }
+
+@media (max-height: 550px) {
+  .potting-top { inset: 12px 12px auto; }
+  .potting-dock { bottom: 10px; padding-block: 6px; }
+}
+@media (max-width: 430px) {
+  .potting-top { gap: 3px; }
+  .potting-title { padding-inline: 0; }
+  .potting-balance { padding-inline: 4px; }
+  .potting-expansion-nav { padding-inline: 2px; justify-content: center; }
+  .potting-expansion-nav > span { display: none; }
+  .potting-care { flex-wrap: wrap; }
+  .potting-snail-status { white-space: normal; }
+}

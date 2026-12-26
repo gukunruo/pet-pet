@@ -1,0 +1,1729 @@
+@import './tokens.css';
+
+/* ── pet pet · 基调 ──────────────────────────────────────────────────────────
+   界面是一层薄薄的玻璃，压在微缩岛的水彩光上：左侧是刊物式的题头（宋体 + 小字距），
+   右上是一张天气仪表卡，底部中间是一枚会呼吸的玻璃坞，两侧是苔苔与节令的小注。
+   字阶、颜色、圆角、投影与缓动全部来自 tokens.css；夜里的玻璃换成深色一套。 */
+
+:root {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: #e9eeea;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--accent-soft-hover);
+  color: var(--text-primary);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--text-primary);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 设置面板里还会用到的基础按钮。 */
+.btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.btn:hover {
+  background: var(--fill-subtle);
+}
+
+.btn:active {
+  background: var(--fill);
+}
+
+.btn:disabled {
+  border-color: var(--line);
+  background: var(--fill-subtle);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.btn.primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn.primary:active {
+  background: var(--accent-pressed);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+.app {
+  height: 100%;
+}
+
+/* ── 舞台 ─────────────────────────────────────────────────────────────────── */
+
+.stage {
+  --sky-top: #a4cce9;
+  --sky-bottom: #d6eaf6;
+  --ground: #bdd4e3;
+  --top-ink: var(--neutral-900);
+  --top-quiet: #4c6158;
+  --top-halo-rgb: 255, 255, 255;
+  --top-halo: 0;
+  --top-right-ink: var(--neutral-900);
+  --top-right-quiet: #4c6158;
+  --top-right-halo-rgb: 255, 255, 255;
+  --top-right-halo: 0;
+  --bottom-ink: var(--neutral-900);
+  --bottom-quiet: #4c6158;
+  --bottom-halo-rgb: 255, 255, 255;
+  --bottom-halo: 0;
+
+  /* Liquid Glass 的令牌在 tokens.css：白昼一套暖白玻璃，夜里在这里换成深色玻璃。 */
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+  isolation: isolate;
+  container-type: inline-size;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.stage[data-period='night'] {
+  --glass-bg: var(--glass-night-bg);
+  --glass-bg-strong: var(--glass-night-bg-strong);
+  --glass-line: var(--glass-night-line);
+  --glass-inset: var(--glass-night-inset);
+  --glass-shadow: var(--glass-night-shadow);
+  --glass-ink: var(--glass-night-ink);
+  --glass-quiet: var(--glass-night-quiet);
+  --glass-hover: var(--glass-night-hover);
+  --glass-active: var(--glass-night-active);
+  --glass-hairline: var(--glass-night-hairline);
+  --glass-hairline-strong: var(--glass-night-hairline-strong);
+  --glass-surface: var(--glass-night-surface);
+}
+
+/* ?ui=0 或按 H 之后：只剩院子。 */
+.app.bare .top,
+.app.bare .bottom,
+.app.bare .pet-hit,
+.app.bare .bubble,
+.app.bare .drag-region {
+  display: none;
+}
+
+.drag-region {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  -webkit-app-region: drag;
+}
+
+.stage:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--top-ink);
+}
+
+.lobby-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.stage[data-dragging='true'] .lobby-canvas,
+.stage[data-dragging='true'] .pet-hit {
+  cursor: grabbing;
+}
+
+/* 底部与两个下角垫一层很淡的雾气：让压在小岛下沿和浮岩上的字也读得清。 */
+.stage::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 52% at 0% 0%, rgba(248, 250, 246, 0.6), rgba(248, 250, 246, 0) 74%),
+    radial-gradient(ellipse 30% 36% at 100% 100%, rgba(246, 248, 243, 0.62), rgba(246, 248, 243, 0) 72%),
+    radial-gradient(ellipse 30% 30% at 0% 100%, rgba(246, 248, 243, 0.5), rgba(246, 248, 243, 0) 72%),
+    linear-gradient(to top, rgba(246, 248, 243, 0.44), rgba(246, 248, 243, 0) 22%);
+}
+
+.stage[data-period='night']::before {
+  background:
+    radial-gradient(ellipse 46% 52% at 0% 0%, rgba(6, 12, 24, 0.6), rgba(6, 12, 24, 0) 74%),
+    radial-gradient(ellipse 30% 36% at 100% 100%, rgba(6, 11, 20, 0.62), rgba(6, 11, 20, 0) 72%),
+    radial-gradient(ellipse 30% 30% at 0% 100%, rgba(6, 11, 20, 0.5), rgba(6, 11, 20, 0) 72%),
+    linear-gradient(to top, rgba(6, 11, 20, 0.52), rgba(6, 11, 20, 0) 22%);
+}
+
+/* 镜头推近时四周的暗角加深；场景每帧把 0 到 1 写进 --camera-close。 */
+.stage::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 82% 76% at 50% 46%, transparent 56%, rgba(12, 24, 20, 0.26) 100%);
+  opacity: calc(0.14 + var(--camera-close, 0) * 0.6);
+  transition: opacity 400ms var(--ease-out);
+}
+
+/* ── 题头与天气 ────────────────────────────────────────────────────────────── */
+
+.top {
+  position: absolute;
+  z-index: 5;
+  top: 38px;
+  left: 40px;
+  right: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  pointer-events: none;
+  color: var(--top-ink);
+  text-shadow:
+    0 0 calc(var(--top-halo) * 2px) rgba(var(--top-halo-rgb), calc(var(--top-halo) * 0.8)),
+    0 0 calc(var(--top-halo) * 9px) rgba(var(--top-halo-rgb), calc(var(--top-halo) * 0.45)),
+    0 0 calc(var(--top-halo) * 22px) rgba(var(--top-halo-rgb), calc(var(--top-halo) * 0.22)),
+    0 1px 1px rgba(12, 24, 20, 0.08);
+}
+
+.top:has(.preview-pill) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.top > :is(.left, .top-right) {
+  transition: opacity 700ms var(--ease-out) 60ms, transform 700ms var(--ease-out) 60ms;
+}
+
+.stage[data-scene='loading'] .top > :is(.left, .top-right) {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.left {
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top .brand {
+  margin-bottom: 26px;
+  color: var(--neutral-950);
+}
+
+.top .brand[data-light='true'] {
+  color: var(--neutral-0);
+}
+
+.brand-mark,
+.brand-wordmark {
+  display: block;
+  flex: none;
+  background-color: currentColor;
+}
+
+.brand-mark {
+  width: 32px;
+  aspect-ratio: 4 / 3;
+  mask: url('../assets/pet-pet-mark.svg') center / contain no-repeat;
+}
+
+.brand-wordmark {
+  width: 77px;
+  aspect-ratio: 111 / 34;
+  mask: url('../assets/pet-pet-wordmark.svg') center / contain no-repeat;
+}
+
+.intro-date {
+  margin: 0 0 8px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-label);
+  color: var(--top-quiet);
+}
+
+.intro h1 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-4xl), 2.4vw, var(--text-5xl));
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+.intro .intro-now {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-normal);
+  color: var(--top-quiet);
+}
+
+.intro .opening-note {
+  margin: 8px 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-normal);
+  color: var(--top-quiet);
+  opacity: 0.85;
+  transition: opacity 0.6s ease;
+}
+
+.intro .opening-note[hidden] {
+  display: block;
+  opacity: 0;
+}
+
+.text-link {
+  margin-top: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 120ms ease;
+}
+
+.text-link:hover {
+  opacity: 0.72;
+}
+
+.text-link:active {
+  opacity: 0.55;
+}
+
+/* 右上角：一枚天气胶囊 + 一枚圆形的设置按钮，都浮在玻璃层上 */
+.top-right {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+.weather {
+  position: relative;
+  min-width: 0;
+}
+
+.weather-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 48px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  font-family: var(--font-sans);
+  text-align: left;
+  text-shadow: none;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 400ms ease, color 400ms ease;
+}
+
+.weather-pill:hover {
+  background: var(--glass-bg-strong);
+}
+
+.weather-pill:active {
+  transform: scale(0.97);
+}
+
+.weather-pill:focus-visible {
+  outline: 2px solid var(--glass-ink);
+  outline-offset: 2px;
+}
+
+.weather-pill svg {
+  flex: none;
+  color: var(--glass-quiet);
+}
+
+.stage[data-period='night'] .weather-pill > svg:first-child {
+  color: #e8d5a6;
+}
+
+.temperature {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: 300;
+  line-height: var(--leading-none);
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.condition {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-normal);
+  color: var(--glass-ink);
+}
+
+.condition::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--positive);
+}
+
+.condition[data-state='stale']::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.condition[data-state='error']::before {
+  background: var(--caution);
+}
+
+.condition[data-state='loading']::before,
+.condition[data-state='none']::before {
+  background: var(--neutral-400);
+}
+
+.pill-sep {
+  flex: none;
+  width: 0.5px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--glass-hairline-strong);
+}
+
+.city {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  color: var(--glass-quiet);
+  white-space: nowrap;
+}
+
+.city small {
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-hover);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  color: var(--glass-quiet);
+}
+
+.pill-chevron {
+  transition: transform 200ms var(--ease-out);
+}
+
+.weather-pill[aria-expanded='true'] .pill-chevron {
+  transform: rotate(180deg);
+}
+
+.notice-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.settings-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 400ms ease, color 400ms ease;
+}
+
+.settings-button:hover {
+  background: var(--glass-bg-strong);
+}
+
+.settings-button:active {
+  transform: scale(0.94);
+}
+
+.settings-button:focus-visible {
+  outline: 2px solid var(--glass-ink);
+  outline-offset: 2px;
+}
+
+/* 手动预览时的提示胶囊。 */
+.preview-pill {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin-top: 2px;
+  padding: 5px 6px 5px 15px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  text-shadow: none;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+  transition: opacity 700ms var(--ease-out) 140ms, transform 700ms var(--ease-out) 140ms;
+}
+
+.stage[data-scene='loading'] .preview-pill {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* 网络粗定位的短暂提示：进入应用或刚刚定位后出现，几秒后自己隐去。 */
+.locate-hint {
+  position: absolute;
+  z-index: 6;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  max-width: calc(100% - 48px);
+  padding: 7px 15px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 420ms ease, transform 420ms var(--ease-out);
+}
+
+.locate-hint[data-show='true'] {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.app.bare .locate-hint,
+.app[data-settings='open'] .locate-hint {
+  opacity: 0;
+}
+
+.preview-pill button {
+  flex: none;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms var(--ease-out);
+}
+
+.preview-pill button:hover {
+  background: var(--accent-soft-hover);
+}
+
+.preview-pill button:active {
+  transform: scale(0.96);
+}
+
+.stage[data-period='night'] .preview-pill button {
+  background: var(--glass-night-ink);
+  color: var(--neutral-900);
+}
+
+.stage[data-period='night'] .preview-pill button:hover {
+  background: var(--neutral-0);
+}
+
+.preview-pill button:focus-visible {
+  outline-color: var(--glass-ink);
+  box-shadow: 0 0 0 4px var(--glass-ink);
+}
+
+
+/* 设置和工坊打开时收起页头与底栏，避免控件压在薄片下面。 */
+.app:is([data-settings='open'], [data-studio='open']) .top > :is(.left, .top-right, .preview-pill),
+.app:is([data-settings='open'], [data-studio='open']) .bottom {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-out);
+}
+
+.stage[data-dragging='true'] .lobby-canvas,
+.stage[data-dragging='true'] .pet-hit {
+  cursor: grabbing;
+}
+
+/* 悬停在院子里能点一点的东西上：小手光标 + 一枚玻璃小标签。 */
+.stage[data-hotspot='true']:not([data-dragging='true']) .lobby-canvas {
+  cursor: pointer;
+}
+
+.hotspot-tip {
+  position: absolute;
+  z-index: 6;
+  transform: translate(-50%, calc(-100% - 10px));
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-inset), var(--shadow-md);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tip-in 160ms var(--ease-out) both;
+}
+
+.hotspot-tip[hidden] {
+  display: none;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 4px)) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 10px));
+  }
+}
+
+.app.bare .hotspot-tip,
+.app[data-settings='open'] .hotspot-tip {
+  display: none;
+}
+
+/* 进入近景时，把两侧的题头与天气收起来。 */
+.stage:not([data-view='home']):not([data-scene-failed]) .top > :is(.left, .top-right) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms var(--ease-out);
+}
+
+/* ── 苔苔的点击热区与气泡 ─────────────────────────────────────────────────── */
+
+.pet-hit {
+  position: absolute;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-3xl);
+}
+
+.stage .pet-hit:focus-visible {
+  outline: 2px solid var(--focus-on-dark);
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.bubble {
+  --bubble-max-width: 200px;
+  position: absolute;
+  z-index: 6;
+  left: calc(var(--pet-right, 62%) + 16px);
+  top: calc(var(--pet-top, 37%) - 40px);
+  max-width: var(--bubble-max-width);
+  padding: 9px 14px;
+  border-radius: var(--radius-2xl) var(--radius-2xl) var(--radius-2xl) var(--radius-xs);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-normal);
+  transform-origin: 0 100%;
+  animation: bubble-in 260ms var(--ease-out) both;
+  pointer-events: none;
+}
+
+.bubble[data-avoid-place-card] {
+  --bubble-available-width: min(var(--bubble-max-width), 100% - var(--place-card-inset) - 24px);
+  left: auto;
+  right: clamp(
+    calc(var(--place-card-inset) + 12px),
+    calc(100% - var(--pet-right, 62%) - 16px),
+    calc(100% - var(--bubble-available-width) - 12px)
+  );
+  max-width: var(--bubble-available-width);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  border-radius: var(--radius-2xl) var(--radius-2xl) var(--radius-xs) var(--radius-2xl);
+  transform-origin: 100% 100%;
+}
+
+.bubble[hidden] {
+  display: none;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── 底部：一条浮在院子下沿的 Liquid Glass 栏（苔苔 · 动作 · 节令） ─────────── */
+
+.bottom {
+  position: absolute;
+  z-index: 5;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  /* left: 50% 时若不给明确宽度，浏览器会按「右边只剩一半」来收缩内容，1280 宽时会把「设置」挤成两行。 */
+  width: max-content;
+  max-width: calc(100% - 40px);
+  padding: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  text-shadow: none;
+  pointer-events: auto;
+  transition: opacity 700ms var(--ease-out) 160ms, transform 700ms var(--ease-out) 160ms, background-color 400ms ease, box-shadow 400ms ease;
+}
+
+.stage[data-scene='loading'] .bottom {
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px);
+}
+
+/* 左段：苔苔的小铭牌。 */
+.identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 12px 0 0;
+}
+
+.identity-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 0.5px var(--accent-soft-hover);
+  color: var(--accent-ink);
+}
+
+.stage[data-period='night'] .identity-mark {
+  background: var(--glass-night-hover);
+  box-shadow: inset 0 0 0 0.5px var(--glass-night-hairline);
+  color: var(--glass-night-ink);
+}
+
+.identity-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+}
+
+.identity-text strong {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-normal);
+}
+
+.identity-text span {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-normal);
+  color: var(--glass-quiet);
+}
+
+.identity .text-link {
+  flex: none;
+  margin: 0 0 0 2px;
+  color: var(--glass-quiet);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* 中段：三枚动作，左边一条发丝线隔开。主按钮是一枚实心的苔绿色胶囊。 */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+  padding-left: 12px;
+  border-left: 0.5px solid var(--glass-hairline);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--glass-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), transform 140ms var(--ease-out), color 150ms ease;
+}
+
+.action svg {
+  flex: none;
+  opacity: 0.72;
+}
+
+.action:hover {
+  background: var(--glass-hover);
+}
+
+.action:active {
+  background: var(--glass-active);
+  transform: scale(0.96);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--glass-ink);
+  outline-offset: 1px;
+}
+
+.action[aria-pressed='true'] {
+  background: var(--glass-hover);
+}
+
+.action.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+  box-shadow: 0 1px 2px rgba(24, 36, 28, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.action.primary svg {
+  opacity: 0.92;
+}
+
+.action.primary:hover {
+  background: var(--accent-hover);
+}
+
+.action.primary:active {
+  background: var(--accent-pressed);
+}
+
+.stage[data-period='night'] .action.primary {
+  background: var(--glass-night-ink);
+  color: var(--neutral-900);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.stage[data-period='night'] .action.primary:hover {
+  background: var(--neutral-100);
+}
+
+.stage[data-period='night'] .action.primary:active {
+  background: var(--neutral-200);
+}
+
+.action[aria-disabled='true'] {
+  opacity: 0.58;
+  cursor: default;
+}
+
+/* 右段：节令与当地时间，左边一条发丝线隔开。 */
+.season {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-left: 10px;
+  padding: 0 12px 0 14px;
+  border-left: 0.5px solid var(--glass-hairline);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.season strong {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-normal);
+}
+
+.season-term {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  color: var(--glass-quiet);
+}
+
+.season > span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-normal);
+  color: var(--glass-quiet);
+}
+
+.day-arc-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.day-arc-sun {
+  fill: #e8b84a;
+}
+
+.stage[data-scene-failed] :is(.lobby-canvas, .pet-hit, .hotspot-tip) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 小院没打开时，保留天空底色与可用入口，不让空画布接管手势。 */
+.stage-recovery {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.stage-recovery-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 360px);
+  box-sizing: border-box;
+  padding: 22px 20px;
+  border-radius: var(--radius-2xl);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  text-align: center;
+}
+
+.stage-recovery-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+
+.stage-recovery-card p {
+  margin: 0;
+  color: var(--glass-quiet);
+  font-size: var(--text-base);
+}
+
+.stage-recovery-card .action {
+  margin-top: 6px;
+  min-height: 40px;
+}
+
+/* ── 开场遮罩与沉浸模式提示 ───────────────────────────────────────────────── */
+
+:root[data-launch-tone='night'] {
+  --launch-bg: var(--launch-black);
+  --launch-ink: var(--launch-white);
+}
+
+/* 从首份 HTML 到 React 接管都保持同一底色，就绪后还给大厅。 */
+:root[data-launch-tone]:not(:has(.veil[data-ready='true'])) {
+  background: var(--launch-bg);
+}
+
+.veil {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: var(--launch-bg);
+  color: var(--launch-ink);
+  opacity: 1;
+}
+
+.veil[data-ready='true'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--brand-reveal-time) var(--ease-out), visibility 0s linear var(--brand-reveal-time);
+}
+
+.veil .brand {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.veil .brand-mark {
+  width: 116px;
+}
+
+.veil .brand-wordmark {
+  width: 146px;
+}
+
+.veil-line {
+  position: relative;
+  width: 54px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--launch-track);
+}
+
+.veil-line::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 24px;
+  border-radius: inherit;
+  background: var(--launch-segment);
+  animation: veil-line 1.5s var(--ease-in-out) infinite;
+}
+
+@keyframes veil-line {
+  from {
+    transform: translateX(-24px);
+  }
+  to {
+    transform: translateX(54px);
+  }
+}
+
+.app.reduce-motion .veil-line::after {
+  animation: none;
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+.app.reduce-motion .veil[data-ready='true'] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil-line::after {
+    animation: none;
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+
+  .veil[data-ready='true'] {
+    transition: none;
+  }
+}
+
+.bare-exit {
+  position: absolute;
+  z-index: 7;
+  top: 18px;
+  right: 20px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 220ms ease, transform 160ms var(--ease-out);
+}
+
+.app.bare .bare-exit {
+  opacity: 0;
+}
+
+.app.bare .bare-exit:hover,
+.app.bare .bare-exit:focus-visible {
+  opacity: 1;
+}
+
+.app.bare .bare-exit:active {
+  transform: scale(0.96);
+}
+
+/* ── 窄窗口 ───────────────────────────────────────────────────────────────── */
+
+@container (max-width: 1080px) {
+  .top {
+    top: 30px;
+    left: 28px;
+    right: 28px;
+  }
+
+  /* 左边留给问候与预览，右边的天气或城市卡再长也不会挤进来。 */
+  .top:has(.preview-pill) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    row-gap: 10px;
+  }
+
+  .top:has(.preview-pill) .top-right {
+    grid-area: 1 / 2 / span 3;
+  }
+
+  .preview-pill {
+    grid-area: 2 / 1;
+    justify-self: start;
+    margin-top: 0;
+  }
+
+  .stage:not([data-view='home']) .preview-pill {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: center;
+  }
+
+  .bottom {
+    bottom: 22px;
+  }
+
+  .action {
+    padding: 0 11px;
+    font-size: var(--text-sm);
+  }
+}
+
+@container (max-width: 900px) {
+  .top .brand {
+    margin-bottom: 18px;
+  }
+
+  .intro h1 {
+    font-size: var(--text-4xl);
+  }
+
+  .weather-pill {
+    height: 44px;
+    padding: 0 10px 0 12px;
+    gap: 7px;
+  }
+
+  .temperature {
+    font-size: var(--text-3xl);
+  }
+
+  .settings-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .action {
+    gap: 5px;
+    padding: 0 10px;
+    height: 36px;
+    font-size: var(--text-sm);
+  }
+
+  .identity {
+    gap: 8px;
+    padding-right: 10px;
+  }
+
+  .identity-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .season {
+    margin-left: 8px;
+    padding: 0 10px 0 11px;
+  }
+}
+
+/* 舞台很窄时：底部玻璃栏只留最要紧的东西，别让字挤成竖条。 */
+@container (max-width: 720px) {
+  /* 天气详情贴齐右侧工具栏，给左边的预览按钮留出点击空间。 */
+  .top:has(.preview-pill) .top-right {
+    position: relative;
+  }
+
+  .top:has(.preview-pill) .weather {
+    position: static;
+  }
+
+  .bubble[data-avoid-place-card] {
+    top: max(40%, calc(var(--pet-top, 37%) - 40px));
+  }
+
+  .bottom {
+    bottom: 16px;
+    max-width: calc(100% - 24px);
+  }
+
+  .identity-text span {
+    display: none;
+  }
+
+  /* 窄窗下长宠物名可缩略，不挤压设置或其他操作的点击范围。 */
+  .identity-text strong,
+  .action.primary > span {
+    max-width: 5.5em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .action {
+    padding: 0 9px;
+    gap: 4px;
+  }
+
+  .season {
+    margin-left: 6px;
+    padding: 0 8px 0 9px;
+  }
+
+  .season > span,
+  .season-term {
+    display: none;
+  }
+
+  .weather-pill .city small {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .weather-pill,
+  .settings-button,
+  .bottom,
+  .preview-pill,
+  .locate-hint,
+  .bubble,
+  .bare-exit {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .weather-pill,
+  .settings-button,
+  .bottom,
+  .preview-pill,
+  .locate-hint,
+  .bubble {
+    --glass-ink: var(--ink);
+    --glass-quiet: var(--ink-quiet);
+    --glass-hover: var(--fill-subtle);
+    --glass-active: var(--fill);
+  }
+
+  .action.primary {
+    color: var(--on-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ── 欢迎小条：沿用左上角问候下的玻璃薄片，仅首次自动收起 ── */
+.welcome-guide {
+  pointer-events: auto;
+  width: min(296px, calc(100vw - 80px));
+  margin-top: 14px;
+  padding: 12px 14px 13px;
+  border-radius: var(--radius-2xl);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  text-shadow: none;
+  animation: welcome-in 420ms var(--ease-out) both;
+}
+
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.welcome-title {
+  margin: 0 0 4px;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-normal);
+}
+
+.welcome-text {
+  margin: 0 0 10px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--glass-quiet);
+  text-wrap: pretty;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.welcome-btn {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-hover);
+  color: var(--glass-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.welcome-btn:hover {
+  background: var(--glass-active);
+}
+
+.welcome-btn:active {
+  transform: scale(0.96);
+}
+
+.welcome-btn.is-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.welcome-btn.is-primary:hover {
+  background: var(--accent-hover);
+}
+
+.welcome-guide:focus-visible,
+.welcome-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 重看时只露一张提示卡，城市搜索的输入不随卡片隐藏而丢失。 */
+.top:has(.welcome-guide[data-replay]) .place-card {
+  display: none;
+}
+
+@container (max-width: 900px) {
+  /* 窄窗不自动加一张卡，但从设置主动重看时仍要显示。 */
+  .welcome-guide:not([data-replay]) {
+    display: none;
+  }
+}
+
+/* ── 键盘快捷键浮层与列表（首页 ? 与设置里的「键盘快捷键」页共用） ─────────── */
+.shortcuts-card {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  z-index: 24;
+  top: 100px;
+  right: 40px;
+  width: min(320px, calc(100vw - 56px));
+  max-height: calc(100% - 116px);
+  padding: 16px 18px 15px;
+  border-radius: var(--radius-3xl);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-inset), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--glass-ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: 100% 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--ease-out), transform 240ms var(--ease-out), visibility 0s linear 240ms;
+}
+
+.app[data-shortcuts='open'] .place-card {
+  visibility: hidden;
+}
+
+.shortcuts-card[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.shortcuts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.shortcuts-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-title);
+}
+
+.shortcuts-close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass-hover);
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.shortcuts-close:hover {
+  background: var(--glass-active);
+}
+
+.shortcuts-close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.shortcuts-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.shortcuts-scroll:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.shortcut-group + .shortcut-group {
+  padding-top: 12px;
+  border-top: 0.5px solid var(--line);
+}
+
+.shortcuts-card .shortcut-group + .shortcut-group {
+  border-top-color: var(--glass-hairline);
+}
+
+.shortcut-heading {
+  margin: 0 0 6px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
+}
+
+.shortcuts-card .shortcut-heading {
+  color: var(--glass-quiet);
+}
+
+.shortcut-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.shortcut-row {
+  display: grid;
+  grid-template-columns: minmax(74px, auto) 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.shortcut-keys > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shortcut-plus {
+  font-size: var(--text-2xs);
+  color: var(--text-tertiary);
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 0.5px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  background: var(--fill-subtle);
+  box-shadow: inset 0 -1px 0 var(--line);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.shortcuts-card .kbd {
+  border-color: var(--glass-hairline-strong);
+  background: var(--glass-hover);
+  box-shadow: inset 0 -1px 0 var(--glass-hairline);
+  color: var(--glass-ink);
+}
+
+.shortcut-text {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-snug);
+  color: var(--text-primary);
+}
+
+.shortcuts-card .shortcut-text {
+  color: var(--glass-ink);
+}
+
+.shortcut-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-relaxed);
+  color: var(--text-secondary);
+}
+
+.shortcuts-card .shortcut-note {
+  color: var(--glass-quiet);
+}
+
+/* 只给读屏软件看的文字。 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── 减少动态（应用内设置）：所有过渡和动画直接结束；系统设置由上面的媒体查询兜底 ── */
+.app.reduce-motion *,
+.app.reduce-motion *::before,
+.app.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ── 减少透明（应用内设置）：玻璃换成实色底、去掉模糊 ── */
+.app.reduce-transparency {
+  --glass-bg: var(--glass-surface);
+  --glass-bg-strong: var(--glass-surface);
+  --glass-night-bg: var(--glass-night-surface);
+  --glass-night-bg-strong: var(--glass-night-surface);
+  --sheet-bg: var(--sheet-bg-solid);
+  --card-bg: var(--surface-raised);
+  --menu-bg: var(--surface-raised);
+}
+
+.app.reduce-transparency *,
+.app.reduce-transparency *::before,
+.app.reduce-transparency *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.app.reduce-transparency .studio {
+  background: var(--sheet-bg-solid);
+}
+
+/* 不被气泡超时带走的资讯入口，与小院已有玻璃按钮同组。 */
+.news-trigger { position: relative; }
+.news-trigger .news-count {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 16px;
+  min-height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  color: var(--glass-bg-strong);
+  background: var(--glass-ink);
+  font: var(--weight-semibold) var(--text-xs)/1 var(--font-sans);
+  text-shadow: none;
+}

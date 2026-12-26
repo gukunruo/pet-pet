@@ -1,0 +1,63 @@
+/* 跟随系统设置的分组与配色；品牌色仅出现在其标识中。 */
+.ai-provider-mark {
+  display: inline-grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  color: inherit;
+}
+.ai-provider-mark img, .ai-provider-mono {
+  display: block;
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+.ai-provider-mono {
+  background: currentColor;
+  mask: var(--ai-logo) center / contain no-repeat;
+}
+.ai-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.settings .ai-route > .row-label { flex: 0 0 auto; }
+.settings .ai-route > .ai-select-wrap { flex: 1; max-width: 66%; }
+.settings .ai-select { width: 100%; text-overflow: ellipsis; }
+.ai-select:focus-visible,
+.pet-chat-model button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.settings .ai-endpoint { display: flex; gap: 10px; align-items: center; text-align: left; }
+.ai-endpoint-copy { display: grid; flex: 1; min-width: 0; gap: 3px; }
+.ai-endpoint-copy > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-endpoint-copy strong { font-weight: var(--weight-semibold); }
+.ai-muted, .ai-endpoint-copy small { color: var(--s-secondary); font-size: var(--text-base); }
+.ai-editor fieldset { min-width: 0; margin-inline: 0; padding: 0; border: 0; }
+.ai-editor .ai-edit-models { margin-top: 12px; }
+.ai-editor .ai-edit-models legend { margin-bottom: 6px; }
+.ai-editor .ai-edit-model { display: grid; gap: 8px; padding-block: 9px; }
+.ai-edit-line, .ai-model-controls, .ai-editor-actions { display: flex; align-items: center; gap: 8px; }
+.ai-edit-line .settings-input { width: 0; }
+.ai-model-controls, .ai-editor-actions { flex-wrap: wrap; }
+.ai-model-controls .ai-select { flex: 1 1 94px; width: auto; }
+.ai-editor-actions { padding: 12px 0 0; }
+.ai-test-feedback { margin-block: 0; font-size: var(--text-base); overflow-wrap: anywhere; }
+.ai-test-feedback[data-tone='warn'] { color: var(--s-negative-ink); }
+.ai-test-feedback[data-tone='ok'] { color: var(--s-accent-ink); }
+.pet-chat-model { display: flex; justify-content: space-between; gap: 6px; align-items: center; flex: none; padding: 5px 10px; border-bottom: 1px solid var(--line); }
+.pet-chat-model .ai-select-wrap { flex: 1; }
+.pet-chat-model .ai-select {
+  min-width: 0;
+  width: 100%;
+  height: 30px;
+  padding-inline: 6px;
+  font: inherit;
+  font-size: var(--text-base);
+  text-overflow: ellipsis;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--fill-subtle);
+  color: inherit;
+}
+.pet-chat-model button { white-space: nowrap; min-height: 30px; }
